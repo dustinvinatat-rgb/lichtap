@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lịch tập Gym của tôi</title>
+<style>
+  :root{
+    --bg:#0f1419; --card:#1a2129; --card2:#212a34; --line:#2b3640;
+    --txt:#e8edf2; --muted:#9aa7b4; --accent:#ff5e3a;
+    --vai:#4f9dff; --nguc:#ff7a59; --taysau:#c084fc; --chan:#34d399;
+    --lung:#fbbf24; --taytruoc:#f472b6; --caubvai:#22d3ee;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--txt);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:20px 14px 60px}
+  header{text-align:center;margin-bottom:6px}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+  .sub{color:var(--muted);font-size:13.5px;margin-top:5px}
+
+  /* progress sticky */
+  .prog{position:sticky;top:0;z-index:20;background:rgba(15,20,25,.92);backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:16px 0;
+    display:flex;align-items:center;gap:14px}
+  .prog .ptext{font-size:14px;font-weight:700;white-space:nowrap}
+  .ptrack{flex:1;height:10px;background:#2b3640;border-radius:6px;overflow:hidden}
+  .pbar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ffb03a);transition:width .25s}
+  .reset{font-size:12px;font-weight:600;color:var(--muted);background:var(--card2);
+    border:1px solid var(--line);padding:7px 12px;border-radius:9px;cursor:pointer;white-space:nowrap}
+  .reset:hover{color:#fff;border-color:var(--accent)}
+
+  .tips{background:linear-gradient(135deg,#1f2933,#1a2129);border:1px solid var(--line);
+    border-radius:16px;padding:16px 20px;margin:8px 0}
+  .tips h3{font-size:13px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:9px}
+  .tips ol{margin-left:18px;color:var(--muted);font-size:14px}
+  .tips li{margin:4px 0} .tips b{color:var(--txt)}
+
+  .legend{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 4px;justify-content:center}
+  .lg{font-size:11.5px;padding:4px 11px;border-radius:20px;font-weight:700;color:#0f1419}
+
+  .nav{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0;justify-content:center}
+  .nav a{font-size:13px;font-weight:600;color:var(--txt);text-decoration:none;
+    background:var(--card2);border:1px solid var(--line);padding:8px 13px;border-radius:10px;transition:.15s}
+  .nav a:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .day{margin-top:22px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+  .day-head{padding:15px 18px;display:flex;align-items:center;gap:13px;
+    background:linear-gradient(135deg,#232e39,#1a2129);cursor:pointer;user-select:none}
+  .day-num{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;color:#fff}
+  .day-title{flex:1}
+  .day-title .t{font-size:17px;font-weight:700}
+  .day-title .m{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .daycount{font-size:13px;font-weight:700;color:var(--chan);background:#13231c;
+    border:1px solid #1e3a2c;padding:4px 10px;border-radius:9px;white-space:nowrap}
+  .chev{color:var(--muted);font-size:20px;transition:.2s;margin-left:4px}
+  .day.open .chev{transform:rotate(180deg)}
+  .day-body{display:none;padding:8px 12px 14px}
+  .day.open .day-body{display:block}
+
+  .ex{background:var(--card2);border:1px solid var(--line);border-radius:14px;
+    padding:12px;margin:10px 0;display:flex;gap:12px;align-items:flex-start;transition:.2s}
+  .ex.done{opacity:.45}
+  .ex.done .ex-name{text-decoration:line-through}
+
+  .ill{flex:0 0 auto;width:88px;text-align:center}
+  .icon{width:88px;height:62px;background:#0e141a;border:1px solid var(--line);border-radius:10px;display:block}
+  .eq{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:700;line-height:1.25;
+    color:#0f1419;background:var(--caubvai);padding:2px 6px;border-radius:6px}
+  .eq.may{background:#4f9dff} .eq.cap{background:#34d399} .eq.don{background:#fbbf24}
+  .eq.dafn{background:#f472b6} .eq.xa{background:#c084fc}
+
+  .ex-main{flex:1;min-width:0}
+  .ex-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .cbox{flex:0 0 auto;display:inline-flex;cursor:pointer}
+  .cbox input{position:absolute;opacity:0;pointer-events:none}
+  .box{width:24px;height:24px;border:2px solid var(--muted);border-radius:7px;display:flex;
+    align-items:center;justify-content:center;transition:.15s}
+  .box::after{content:"✓";color:#fff;font-size:15px;font-weight:900;opacity:0;transform:scale(.5);transition:.15s}
+  .cbox input:checked + .box{background:var(--accent);border-color:var(--accent)}
+  .cbox input:checked + .box::after{opacity:1;transform:scale(1)}
+  .ex-name{font-size:15px;font-weight:700}
+  .reps{font-size:12px;font-weight:700;color:#0f1419;background:var(--accent);padding:2px 9px;border-radius:7px;white-space:nowrap}
+  .tag{font-size:11px;font-weight:700;padding:2px 9px;border-radius:7px;color:#0f1419}
+  .why{font-size:13.5px;color:var(--muted);margin-top:6px}
+  .note{font-size:12.5px;color:#fbbf24;margin-top:5px;font-style:italic}
+  .links{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+  .links a{font-size:12px;font-weight:600;text-decoration:none;color:#fff;background:#000;
+    border:1px solid var(--line);padding:5px 10px;border-radius:8px}
+  .links a:hover{border-color:var(--accent)}
+  .rest{text-align:center;color:var(--muted);font-size:13px;margin:16px 0;font-style:italic}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px}
+
+  @media(max-width:480px){
+    .ill{width:72px} .icon{width:72px;height:52px} .photo{width:72px;height:52px}
+  }
+.photo{width:88px;height:62px;object-fit:cover;background:#fff;border:1px solid var(--line);border-radius:10px;display:block}
+  .ill .icon{display:none}
+  </style>
+</head>
+<body>
+
+<!-- ============ HÌNH MINH HỌA (SVG dùng lại) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<style>
+ .bd{fill:none;stroke:#cdd6df;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+ .eq{fill:none;stroke:#ff8a4a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+ .pl{fill:#4f9dff}
+ .st{fill:#39434f;stroke:#ff8a4a;stroke-width:2.4}
+ .ar{fill:none;stroke:#34d399;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+ .seat{fill:none;stroke:#cdd6df;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+
+<!-- Đẩy vai tạ đòn -->
+<symbol id="i-ohp" viewBox="0 0 120 90">
+ <circle class="bd" cx="60" cy="42" r="8"/>
+ <path class="bd" d="M60 50 V68 M60 68 L50 87 M60 68 L70 87 M60 53 L45 28 M60 53 L75 28"/>
+ <line class="eq" x1="32" y1="24" x2="88" y2="24"/>
+ <rect class="pl" x="27" y="16" width="7" height="16" rx="1.5"/><rect class="pl" x="86" y="16" width="7" height="16" rx="1.5"/>
+ <path class="ar" d="M104 42 V24 M100 30 L104 23 L108 30"/>
+</symbol>
+
+<!-- Đẩy vai máy -->
+<symbol id="i-mpress" viewBox="0 0 120 90">
+ <path class="eq" d="M26 14 V84 M94 14 V84 M26 14 H94"/>
+ <rect class="st" x="76" y="42" width="16" height="40" rx="2"/>
+ <path class="seat" d="M44 46 V68"/><rect class="seat" x="42" y="68" width="30" height="5" rx="2" fill="none"/>
+ <circle class="bd" cx="56" cy="50" r="6"/>
+ <path class="bd" d="M56 56 V68 M56 57 L46 36 M56 57 L66 36"/>
+ <path class="eq" d="M40 34 H50 M62 34 H72"/>
+ <path class="ar" d="M56 28 V16 M52 21 L56 14 L60 21"/>
+</symbol>
+
+<!-- Bay vai tạ đơn -->
+<symbol id="i-dblat" viewBox="0 0 120 90">
+ <circle class="bd" cx="60" cy="28" r="7"/>
+ <path class="bd" d="M60 35 V60 M60 60 L52 85 M60 60 L68 85 M60 42 L34 44 M60 42 L86 44"/>
+ <rect class="pl" x="24" y="38" width="9" height="12" rx="2"/><rect class="pl" x="87" y="38" width="9" height="12" rx="2"/>
+ <path class="ar" d="M20 32 L28 40 M100 32 L92 40"/>
+</symbol>
+
+<!-- Cáp bay vai / kéo ngang cáp -->
+<symbol id="i-clat" viewBox="0 0 120 90">
+ <path class="eq" d="M98 12 V86"/><circle class="eq" cx="98" cy="18" r="3.5"/>
+ <path class="bd" stroke="#6f7b88" stroke-width="2" d="M98 21 Q74 30 60 42"/>
+ <circle class="bd" cx="46" cy="30" r="7"/>
+ <path class="bd" d="M46 37 V62 M46 62 L39 85 M46 62 L53 85 M46 44 L60 42 M46 44 L33 50"/>
+ <path class="ar" d="M70 52 L60 42"/>
+</symbol>
+
+<!-- Đẩy ngực máy -->
+<symbol id="i-mchest" viewBox="0 0 120 90">
+ <path class="eq" d="M22 16 V82 M22 16 H30 M22 50 H40"/>
+ <rect class="st" x="20" y="56" width="14" height="26" rx="2"/>
+ <path class="seat" d="M78 40 V74"/><rect class="seat" x="58" y="74" width="34" height="5" rx="2" fill="none"/>
+ <circle class="bd" cx="72" cy="44" r="6"/>
+ <path class="bd" d="M72 50 V70 M72 52 L52 50 M72 56 L52 56"/>
+ <path class="eq" d="M48 46 V60"/>
+ <path class="ar" d="M40 53 H30 M35 49 L29 53 L35 57"/>
+</symbol>
+
+<!-- Cáp ép ngực (fly) -->
+<symbol id="i-cfly" viewBox="0 0 120 90">
+ <path class="eq" d="M14 12 V86 M106 12 V86"/>
+ <circle class="bd" cx="60" cy="26" r="7"/>
+ <path class="bd" d="M60 33 V58 M60 58 L52 85 M60 58 L68 85 M60 40 L40 36 M60 40 L80 36"/>
+ <path class="bd" stroke="#6f7b88" stroke-width="2" d="M40 36 L16 22 M80 36 L104 22"/>
+ <path class="ar" d="M44 50 Q60 56 76 50"/>
+</symbol>
+
+<!-- Tạ đơn ghế dốc (đẩy ngực trên) -->
+<symbol id="i-incdb" viewBox="0 0 120 90">
+ <path class="seat" d="M30 84 L86 40"/><path class="seat" d="M30 84 H64"/>
+ <circle class="bd" cx="46" cy="58" r="7"/>
+ <path class="bd" d="M46 58 L66 50 M46 58 L40 78 M52 54 L70 36 M52 54 L74 44"/>
+ <rect class="pl" x="68" y="30" width="8" height="12" rx="2"/><rect class="pl" x="72" y="40" width="8" height="12" rx="2"/>
+ <path class="ar" d="M88 30 L80 38"/>
+</symbol>
+
+<!-- Cáp đẩy tay sau xuống -->
+<symbol id="i-cpush" viewBox="0 0 120 90">
+ <path class="eq" d="M96 10 V84"/><circle class="eq" cx="96" cy="16" r="3.5"/>
+ <path class="bd" stroke="#6f7b88" stroke-width="2" d="M96 19 V40"/>
+ <circle class="bd" cx="56" cy="26" r="7"/>
+ <path class="bd" d="M56 33 V60 M56 60 L48 84 M56 60 L64 84 M56 40 L74 40 M74 40 V58"/>
+ <path class="eq" d="M68 40 H80"/>
+ <path class="ar" d="M88 46 V62 M84 56 L88 64 L92 56"/>
+</symbol>
+
+<!-- Cáp duỗi tay sau qua đầu -->
+<symbol id="i-cohead" viewBox="0 0 120 90">
+ <path class="eq" d="M24 10 V84"/><circle class="eq" cx="24" cy="16" r="3.5"/>
+ <path class="bd" stroke="#6f7b88" stroke-width="2" d="M24 19 Q44 24 58 28"/>
+ <circle class="bd" cx="68" cy="34" r="7"/>
+ <path class="bd" d="M68 41 V66 M68 66 L60 86 M68 66 L76 86 M68 46 L56 28 M68 46 L80 30"/>
+ <path class="eq" d="M52 26 H62"/>
+</symbol>
+
+<!-- Squat tạ đòn -->
+<symbol id="i-squat" viewBox="0 0 120 90">
+ <circle class="bd" cx="60" cy="24" r="7"/>
+ <path class="bd" d="M60 31 V50 M60 50 L46 64 M46 64 L46 86 M60 50 L74 64 M74 64 L74 86 M60 36 L42 36 M60 36 L78 36"/>
+ <line class="eq" x1="30" y1="36" x2="90" y2="36"/>
+ <rect class="pl" x="26" y="28" width="6" height="16" rx="1.5"/><rect class="pl" x="88" y="28" width="6" height="16" rx="1.5"/>
+</symbol>
+
+<!-- Deadlift / RDL -->
+<symbol id="i-dead" viewBox="0 0 120 90">
+ <circle class="bd" cx="44" cy="24" r="7"/>
+ <path class="bd" d="M44 31 L58 46 M58 46 L60 70 M60 70 L60 86 M58 46 L46 64 M58 46 L60 70 M58 48 L40 64"/>
+ <line class="eq" x1="22" y1="68" x2="60" y2="68"/>
+ <rect class="pl" x="18" y="58" width="6" height="20" rx="1.5"/><rect class="pl" x="58" y="58" width="6" height="20" rx="1.5"/>
+ <path class="ar" d="M84 70 V46 M80 54 L84 44 L88 54"/>
+</symbol>
+
+<!-- Leg press -->
+<symbol id="i-legpress" viewBox="0 0 120 90">
+ <path class="eq" d="M14 82 L70 30"/>
+ <rect class="st" x="62" y="20" width="22" height="22" rx="2" transform="rotate(0)"/>
+ <circle class="bd" cx="26" cy="70" r="7"/>
+ <path class="bd" d="M26 70 H46 M46 70 L56 50 M56 50 L66 40"/>
+ <path class="seat" d="M14 78 H40"/>
+ <path class="ar" d="M78 56 L66 44 M70 44 L66 44 L66 48"/>
+</symbol>
+
+<!-- Leg curl (nằm) -->
+<symbol id="i-legcurl" viewBox="0 0 120 90">
+ <path class="eq" d="M18 60 H102"/><path class="seat" d="M18 60 H92 V52"/>
+ <circle class="bd" cx="28" cy="52" r="6"/>
+ <path class="bd" d="M28 58 H78 M78 58 L90 44"/>
+ <rect class="st" x="84" y="38" width="14" height="10" rx="2"/>
+ <path class="ar" d="M96 56 Q100 46 92 40"/>
+</symbol>
+
+<!-- Leg extension (ngồi) -->
+<symbol id="i-legext" viewBox="0 0 120 90">
+ <path class="eq" d="M30 84 V40 H40"/>
+ <path class="seat" d="M30 60 H62"/>
+ <circle class="bd" cx="40" cy="48" r="6"/>
+ <path class="bd" d="M40 54 V60 M40 60 H66 M66 60 L86 50"/>
+ <rect class="st" x="80" y="44" width="12" height="14" rx="2"/>
+ <path class="ar" d="M76 66 Q88 64 88 52"/>
+</symbol>
+
+<!-- Calf raise -->
+<symbol id="i-calf" viewBox="0 0 120 90">
+ <circle class="bd" cx="60" cy="22" r="7"/>
+ <path class="bd" d="M60 29 V58 M60 58 L52 78 M60 58 L68 78 M60 36 L48 40 M60 36 L72 40"/>
+ <path class="eq" d="M40 80 H80"/>
+ <path class="bd" d="M50 78 L52 80 M70 78 L68 80"/>
+ <path class="ar" d="M94 70 V52 M90 58 L94 50 L98 58"/>
+</symbol>
+
+<!-- Pull up (hít xà) -->
+<symbol id="i-pullup" viewBox="0 0 120 90">
+ <line class="eq" x1="20" y1="18" x2="100" y2="18"/>
+ <path class="bd" d="M48 18 L48 30 M72 18 L72 30"/>
+ <circle class="bd" cx="60" cy="38" r="7"/>
+ <path class="bd" d="M60 45 V66 M60 66 L52 84 M60 66 L68 84 M60 48 L48 30 M60 48 L72 30"/>
+ <path class="ar" d="M96 50 V32 M92 40 L96 30 L100 40"/>
+</symbol>
+
+<!-- Machine row (chống ngực) -->
+<symbol id="i-mrow" viewBox="0 0 120 90">
+ <path class="eq" d="M22 16 V82 M22 16 H30 M22 50 H40"/>
+ <rect class="st" x="20" y="56" width="14" height="26" rx="2"/>
+ <path class="seat" d="M74 42 V74"/><rect class="seat" x="60" y="74" width="30" height="5" rx="2" fill="none"/>
+ <circle class="bd" cx="70" cy="46" r="6"/>
+ <path class="bd" d="M70 52 V70 M70 54 L48 52 M48 52 L46 58"/>
+ <path class="eq" d="M44 48 V60"/>
+ <path class="ar" d="M52 66 H68 M58 62 L66 66 L58 70"/>
+</symbol>
+
+<!-- Lat pulldown (kéo xô) -->
+<symbol id="i-latpull" viewBox="0 0 120 90">
+ <path class="eq" d="M96 10 V82"/><circle class="eq" cx="96" cy="16" r="3.5"/>
+ <line class="eq" x1="36" y1="26" x2="78" y2="26"/>
+ <path class="bd" stroke="#6f7b88" stroke-width="2" d="M96 19 L57 26"/>
+ <circle class="bd" cx="50" cy="44" r="7"/>
+ <path class="bd" d="M50 51 V70 M50 70 L42 84 M50 70 L58 84 M50 50 L38 28 M50 50 L62 28"/>
+ <path class="ar" d="M22 44 V60 M18 54 L22 62 L26 54"/>
+</symbol>
+
+<!-- Seated cable row (kéo cáp thấp) -->
+<symbol id="i-crow" viewBox="0 0 120 90">
+ <path class="eq" d="M16 78 V46"/><circle class="eq" cx="16" cy="50" r="3.5"/>
+ <path class="seat" d="M64 60 H100"/>
+ <circle class="bd" cx="80" cy="44" r="7"/>
+ <path class="bd" d="M80 51 V60 M80 60 H62 M80 54 L40 56"/>
+ <path class="bd" stroke="#6f7b88" stroke-width="2" d="M40 56 L16 56"/>
+ <path class="eq" d="M36 51 V61"/>
+ <path class="ar" d="M50 70 H66 M56 66 L66 70 L56 74"/>
+</symbol>
+
+<!-- Rear delt (vai sau, ghế dốc úp) -->
+<symbol id="i-rear" viewBox="0 0 120 90">
+ <path class="seat" d="M34 40 L88 84"/><path class="seat" d="M34 40 H66"/>
+ <circle class="bd" cx="44" cy="44" r="7"/>
+ <path class="bd" d="M44 50 L64 64 M44 50 L66 50 M44 52 L24 52 M48 54 L66 70 M48 54 L26 70"/>
+ <rect class="pl" x="16" y="46" width="9" height="12" rx="2"/><rect class="pl" x="16" y="64" width="9" height="12" rx="2"/>
+ <path class="ar" d="M78 30 L70 38"/>
+</symbol>
+
+<!-- Cuốn tạ đòn (biceps) -->
+<symbol id="i-curlbar" viewBox="0 0 120 90">
+ <circle class="bd" cx="60" cy="24" r="7"/>
+ <path class="bd" d="M60 31 V58 M60 58 L52 84 M60 58 L68 84 M60 38 L46 52 M60 38 L74 52"/>
+ <line class="eq" x1="38" y1="52" x2="82" y2="52"/>
+ <rect class="pl" x="34" y="46" width="6" height="13" rx="1.5"/><rect class="pl" x="80" y="46" width="6" height="13" rx="1.5"/>
+ <path class="ar" d="M60 64 Q72 58 74 52"/>
+</symbol>
+
+<!-- Cuốn cáp (biceps) -->
+<symbol id="i-ccurl" viewBox="0 0 120 90">
+ <path class="eq" d="M22 80 V44"/><circle class="eq" cx="22" cy="48" r="3.5"/>
+ <circle class="bd" cx="62" cy="26" r="7"/>
+ <path class="bd" d="M62 33 V60 M62 60 L54 84 M62 60 L70 84 M62 40 L48 50 M48 50 V40"/>
+ <path class="bd" stroke="#6f7b88" stroke-width="2" d="M48 50 L22 60"/>
+ <path class="ar" d="M62 50 Q52 44 48 40"/>
+</symbol>
+
+<!-- Nhún vai (shrug) -->
+<symbol id="i-shrug" viewBox="0 0 120 90">
+ <circle class="bd" cx="60" cy="26" r="7"/>
+ <path class="bd" d="M60 33 V60 M60 60 L52 84 M60 60 L68 84 M60 38 L40 40 M40 40 V62 M60 38 L80 40 M80 40 V62"/>
+ <rect class="pl" x="34" y="60" width="11" height="14" rx="2"/><rect class="pl" x="75" y="60" width="11" height="14" rx="2"/>
+ <path class="ar" d="M60 14 V4 M56 9 L60 2 L64 9"/>
+</symbol>
+
+<!-- Dips (xà kép) -->
+<symbol id="i-dips" viewBox="0 0 120 90">
+ <path class="eq" d="M26 40 H44 M26 40 V84 M76 40 H94 M94 40 V84"/>
+ <circle class="bd" cx="60" cy="36" r="7"/>
+ <path class="bd" d="M60 43 V62 M60 62 L54 82 M60 62 L66 82 M60 44 L42 40 M60 44 L78 40"/>
+ <path class="ar" d="M104 50 V66 M100 60 L104 68 L108 60"/>
+</symbol>
+
+<!-- Standing pullover (cáp thẳng tay) -->
+<symbol id="i-pullover" viewBox="0 0 120 90">
+ <path class="eq" d="M96 10 V82"/><circle class="eq" cx="96" cy="16" r="3.5"/>
+ <path class="bd" stroke="#6f7b88" stroke-width="2" d="M96 19 L66 30"/>
+ <circle class="bd" cx="50" cy="34" r="7"/>
+ <path class="bd" d="M50 41 V66 M50 66 L42 84 M50 66 L58 84 M50 44 L68 30 M50 46 L66 36"/>
+ <path class="eq" d="M64 26 L70 34"/>
+ <path class="ar" d="M76 54 Q70 40 66 32"/>
+</symbol>
+
+<!-- Incline row (tạ đơn, ghế dốc úp) -->
+<symbol id="i-incrow" viewBox="0 0 120 90">
+ <path class="seat" d="M30 40 L84 84"/><path class="seat" d="M30 40 H62"/>
+ <circle class="bd" cx="42" cy="44" r="7"/>
+ <path class="bd" d="M42 50 L62 64 M44 52 L62 50 M62 50 L60 64 M42 51 L60 70"/>
+ <rect class="pl" x="56" y="44" width="8" height="11" rx="2"/>
+ <path class="ar" d="M70 70 L62 62 M62 66 L62 62 L66 62"/>
+</symbol>
+</defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <h1>🏋️ Lịch tập Gym của tôi</h1>
+    <div class="sub">5 buổi/tuần · Đẩy – Kéo – Chân · tick ✓ khi tập xong từng bài</div>
+  </header>
+
+  <div class="prog">
+    <span class="ptext" id="ptext">0/42 bài đã xong</span>
+    <div class="ptrack"><div class="pbar" id="pbar"></div></div>
+    <button class="reset" id="reset">↺ Tuần mới</button>
+  </div>
+
+  <div class="tips">
+    <h3>⚡ 3 nguyên tắc trước khi tập</h3>
+    <ol>
+      <li><b>Học đúng kỹ thuật trước</b> — tập nhẹ cho chuẩn rồi mới tăng tạ.</li>
+      <li><b>Không có máy đúng?</b> Tìm máy/bài tập tương tự thay thế.</li>
+      <li><b>Khởi động core</b> — hít thở, gồng bụng, ưỡn ngực – hạ vai – khép vai.</li>
+    </ol>
+  </div>
+
+  <div class="legend">
+    <span class="lg" style="background:var(--vai)">Vai</span>
+    <span class="lg" style="background:var(--nguc)">Ngực</span>
+    <span class="lg" style="background:var(--taysau)">Tay sau</span>
+    <span class="lg" style="background:var(--taytruoc)">Tay trước</span>
+    <span class="lg" style="background:var(--lung)">Lưng</span>
+    <span class="lg" style="background:var(--chan)">Chân</span>
+    <span class="lg" style="background:var(--caubvai)">Cầu vai</span>
+  </div>
+
+  <nav class="nav">
+    <a href="#b1">Buổi 1</a><a href="#b2">Buổi 2</a><a href="#b3">Buổi 3</a>
+    <a href="#b4">Buổi 4</a><a href="#b5">Buổi 5</a>
+  </nav>
+
+  <!-- ===== BUỔI 1 ===== -->
+  <section class="day open" id="b1">
+    <div class="day-head" onclick="toggleDay(this)">
+      <div class="day-num">1</div>
+      <div class="day-title"><div class="t">Vai – Ngực – Tay sau</div><div class="m">Đẩy (Push) · 8 bài</div></div>
+      <span class="daycount">0/8</span><div class="chev">⌄</div>
+    </div>
+    <div class="day-body">
+
+      <div class="ex" data-id="b1e1">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Arnold_Dumbbell_Press/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-ohp"/></svg><span class="eq don">Tạ đòn / Tạ đơn</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">BB / DB Shoulder Press</span><span class="reps">4×8</span><span class="tag" style="background:var(--vai)">Vai trước</span></div>
+          <div class="why">Bài đẩy vai chính, xây khối cơ vai trước. 1 tuần đổi giữa thanh đòn (BB) và tạ đơn (DB) một lần.</div>
+          <div class="links"><a href="https://www.tiktok.com/@deltabolic/video/7534524291493252357" target="_blank">▶ BB</a><a href="https://www.tiktok.com/@deltabolic/video/7460671234355891462" target="_blank">▶ DB</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b1e2">
+        <div class="ill"><svg class="icon" style="display:block" viewBox="0 0 120 90"><use href="#i-mpress"/></svg><span class="eq may">Máy</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Machine Shoulder Press</span><span class="reps">2×15</span><span class="tag" style="background:var(--vai)">Vai trước</span></div>
+          <div class="why">Đẩy vai bằng máy — ổn định, an toàn, dồn sức vào cơ vai mà không lo giữ thăng bằng.</div>
+          <div class="links"><a href="https://www.tiktok.com/@deltabolic/video/7508183379255233848" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b1e3">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternating_Deltoid_Raise/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-dblat"/></svg><span class="eq don">Tạ đơn</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Bay vai tạ đơn (Lateral Raise)</span><span class="reps">3×12</span><span class="tag" style="background:var(--vai)">Vai giữa</span></div>
+          <div class="why">Nâng tạ sang ngang — tác động vai giữa, giúp vai rộng tạo dáng chữ V. Tạ nhẹ, làm chậm.</div>
+          <div class="links"><a href="https://www.tiktok.com/@deltabolic/video/7570556618874604818" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b1e4">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Low-Pulley_Side_Lateral/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-clat"/></svg><span class="eq cap">Cáp / Máy</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Bay vai máy / cáp</span><span class="reps">2×13</span><span class="tag" style="background:var(--vai)">Vai giữa</span></div>
+          <div class="why">Cũng là vai giữa nhưng dùng cáp/máy nên lực căng đều suốt động tác, cơ "cháy" sâu hơn tạ đơn.</div>
+          <div class="links"><a href="https://www.tiktok.com/@jeffnippardfitness/video/7338448295838174469" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b1e5">
+        <div class="ill"><svg class="icon" style="display:block" viewBox="0 0 120 90"><use href="#i-mchest"/></svg><span class="eq may">Máy</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Machine Chest Press</span><span class="reps">3×12</span><span class="tag" style="background:var(--nguc)">Ngực</span></div>
+          <div class="why">Đẩy ngực bằng máy — xây cơ ngực giữa, dễ kiểm soát, hợp khi mới tập hoặc đẩy nặng.</div>
+          <div class="links"><a href="https://www.tiktok.com/@nguyenbaobang/video/7430281380980100359" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b1e6">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Crossover/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-cfly"/></svg><span class="eq cap">Cáp</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Cable Chest Press</span><span class="reps">2×12</span><span class="tag" style="background:var(--nguc)">Ngực</span></div>
+          <div class="why">Đẩy ngực bằng cáp — lực căng liên tục, kích thích cơ ngực ở góc khác, ngực đầy đặn hơn.</div>
+          <div class="links"><a href="https://www.tiktok.com/@squatcouple/video/7456742126651444487" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b1e7">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Dumbbell_Press/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-incdb"/></svg><span class="eq dafn">Tạ đơn + Ghế dốc</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Incline DB Press</span><span class="reps">3×8</span><span class="tag" style="background:var(--nguc)">Ngực trên</span></div>
+          <div class="why">Đẩy tạ đơn ghế dốc — nhắm vào ngực trên (phần hay yếu), giúp ngực trông đầy và cao.</div>
+          <div class="links"><a href="https://www.tiktok.com/@deltabolic/video/7616907152652782849" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b1e8">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-cpush"/></svg><span class="eq cap">Cáp</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Triceps Push Down</span><span class="reps">2×13</span><span class="tag" style="background:var(--taysau)">Tay sau</span></div>
+          <div class="why">Đẩy cáp xuống — cô lập cơ tay sau, giúp bắp tay to và săn (tay sau chiếm ~2/3 độ to cánh tay).</div>
+          <div class="links"><a href="https://www.tiktok.com/@deltabolic/video/7518913960716815622" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== BUỔI 2 ===== -->
+  <section class="day" id="b2">
+    <div class="day-head" onclick="toggleDay(this)">
+      <div class="day-num">2</div>
+      <div class="day-title"><div class="t">Chân</div><div class="m">Legs · 6 bài</div></div>
+      <span class="daycount">0/6</span><div class="chev">⌄</div>
+    </div>
+    <div class="day-body">
+
+      <div class="ex" data-id="b2e1">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Full_Squat/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-squat"/></svg><span class="eq don">Tạ đòn</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Squat</span><span class="reps">4×8</span><span class="tag" style="background:var(--chan)">Đùi trước + mông</span></div>
+          <div class="why">Bài chân vua — xây đùi trước, mông và sức mạnh toàn thân, đốt nhiều calo.</div>
+          <div class="note">⚠️ Xem thêm YouTube hoặc nhờ người ở phòng kiểm tra dáng.</div>
+          <div class="links"><a href="https://www.tiktok.com/@hubertcu/video/7610794706842193172" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b2e2">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Deadlift/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-dead"/></svg><span class="eq don">Tạ đòn</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Romanian Deadlift (RDL)</span><span class="reps">3×8</span><span class="tag" style="background:var(--chan)">Đùi sau + mông</span></div>
+          <div class="why">Gập hông hạ tạ — tập đùi sau (hamstring) và mông, bảo vệ lưng dưới.</div>
+          <div class="links"><a href="https://www.tiktok.com/@prolifting.vn/video/7460128269455691016" target="_blank">▶ V1</a><a href="https://www.tiktok.com/@shredan72/video/7400980876588338433" target="_blank">▶ V2</a><a href="https://www.tiktok.com/@prolifting.vn/video/7530639139415379207" target="_blank">▶ V3</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b2e3">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Press/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-legpress"/></svg><span class="eq may">Máy</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Leg Press</span><span class="reps">3×12</span><span class="tag" style="background:var(--chan)">Đùi trước + mông</span></div>
+          <div class="why">Đạp tạ bằng máy — xây khối đùi an toàn, dồn tạ nặng mà không ép lên cột sống như squat.</div>
+          <div class="links"><a href="https://www.tiktok.com/@nguyenbaobang/video/7043334237189065986" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b2e4">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Leg_Curls/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-legcurl"/></svg><span class="eq may">Máy</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Leg Curls</span><span class="reps">3×12</span><span class="tag" style="background:var(--chan)">Đùi sau</span></div>
+          <div class="why">Cuốn chân bằng máy — cô lập đùi sau, cân đối với đùi trước, giảm nguy cơ chấn thương gối.</div>
+          <div class="links"><a href="https://www.tiktok.com/@nguyenbaobang99/video/7440022243012300050" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b2e5">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Extensions/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-legext"/></svg><span class="eq may">Máy</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Leg Extension</span><span class="reps">3×12</span><span class="tag" style="background:var(--chan)">Đùi trước</span></div>
+          <div class="why">Duỗi chân bằng máy — cô lập cơ đùi trước, giúp đùi nét và rõ múi.</div>
+          <div class="links"><a href="https://www.tiktok.com/@ingyongcuong/video/7501157270454127880" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b2e6">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Calf_Raises/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-calf"/></svg><span class="eq may">Máy / Tạ</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Nhún bắp chuối (Calf Raise)</span><span class="reps">4×12</span><span class="tag" style="background:var(--chan)">Bắp chân</span></div>
+          <div class="why">Nhún gót — tập bắp chuối, giúp cẳng chân cân đối. Lên cao hết cỡ, xuống sâu để căng cơ tối đa.</div>
+          <div class="links"><a href="https://www.tiktok.com/@minhhieufitness/video/6967311807253875969" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== BUỔI 3 ===== -->
+  <section class="day" id="b3">
+    <div class="day-head" onclick="toggleDay(this)">
+      <div class="day-num">3</div>
+      <div class="day-title"><div class="t">Lưng – Vai sau – Tay trước</div><div class="m">Kéo (Pull) · 8 bài</div></div>
+      <span class="daycount">0/8</span><div class="chev">⌄</div>
+    </div>
+    <div class="day-body">
+
+      <div class="ex" data-id="b3e1">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Band_Assisted_Pull-Up/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-pullup"/></svg><span class="eq xa">Xà (có thể máy trợ lực)</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Pull Up (Hít xà)</span><span class="reps">4× tối đa</span><span class="tag" style="background:var(--lung)">Lưng (xô)</span></div>
+          <div class="why">Kéo xà — bài lưng tốt nhất, làm rộng lưng (cơ xô) tạo dáng chữ V. Kéo đến khi hết sức.</div>
+          <div class="note">💡 Mới tập thì dùng máy hỗ trợ lực (assisted) cho nhẹ hơn.</div>
+          <div class="links"><a href="https://www.tiktok.com/@infinity.squad7/video/7521238392802217223" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b3e2">
+        <div class="ill"><svg class="icon" style="display:block" viewBox="0 0 120 90"><use href="#i-mrow"/></svg><span class="eq may">Máy</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Machine Wild Row</span><span class="reps">3×12</span><span class="tag" style="background:var(--lung)">Lưng giữa</span></div>
+          <div class="why">Kéo ngang bằng máy — làm dày lưng giữa, kéo vai ra sau giúp tư thế thẳng.</div>
+          <div class="links"><a href="https://www.tiktok.com/@denton.fitness/video/7412645345240419592" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b3e3">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Lat_Pulldown/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-latpull"/></svg><span class="eq cap">Cáp (giàn kéo xô)</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Reverse / Close-grip Lat Pulldown</span><span class="reps">3×12</span><span class="tag" style="background:var(--lung)">Lưng (xô)</span></div>
+          <div class="why">Kéo xô tay hẹp — nhắm vào cơ xô phần dưới và dày lưng, cảm nhận cơ tốt hơn.</div>
+          <div class="note">💡 Kéo thanh đòn với tay cầm hẹp.</div>
+          <div class="links"><a href="https://www.tiktok.com/@starb0yflexx/video/7344034121846525230" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b3e4">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Cable_Rows/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-crow"/></svg><span class="eq cap">Cáp (giàn kéo thấp)</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Seated Cable Row (V-grip)</span><span class="reps">2×15</span><span class="tag" style="background:var(--lung)">Lưng giữa</span></div>
+          <div class="why">Kéo cáp ngồi tay cầm chữ V — làm dày lưng giữa, siết bả vai. Kéo bằng lưng, không giật bằng tay.</div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b3e5">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-rear"/></svg><span class="eq dafn">Tạ đơn + Ghế dốc</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Incline Rear Raise</span><span class="reps">3×10</span><span class="tag" style="background:var(--vai)">Vai sau</span></div>
+          <div class="why">Nâng tạ nằm sấp ghế dốc — cô lập vai sau (hay bị bỏ quên), giúp vai tròn đều và tư thế đẹp.</div>
+          <div class="links"><a href="https://www.tiktok.com/@mr.damienpatrick/video/7074255530109340974" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b3e6">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Curl/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-curlbar"/></svg><span class="eq don">Tạ đòn EZ</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Close-grip EZ Bar Curl</span><span class="reps">3×10</span><span class="tag" style="background:var(--taytruoc)">Tay trước</span></div>
+          <div class="why">Cuốn tạ thanh EZ tay hẹp — xây bắp tay trước (nhị đầu), giúp bắp tay to và cao.</div>
+          <div class="links"><a href="https://www.tiktok.com/@hazzytrainer/video/7578274510999260427" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b3e7">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Curl/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-ccurl"/></svg><span class="eq cap">Cáp</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Handle Biceps Curls (cáp, đơn tay)</span><span class="reps">2×13</span><span class="tag" style="background:var(--taytruoc)">Tay trước</span></div>
+          <div class="why">Cuốn cáp từng tay — lực căng đều, cô lập bắp tay trước từng bên giúp hai tay cân đối.</div>
+          <div class="links"><a href="https://www.tiktok.com/@abz.singh_/video/7511736575177362710" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b3e8">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Shrug/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-shrug"/></svg><span class="eq may">Máy Smith</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Smith Shrugs</span><span class="reps">3×10</span><span class="tag" style="background:var(--caubvai)">Cầu vai</span></div>
+          <div class="why">Nhún vai với máy Smith — tập cơ cầu vai (trapezius), phần cổ–vai dày và khỏe.</div>
+          <div class="links"><a href="https://www.tiktok.com/@djsalmoney/video/7462926501869112622" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="rest">😴 Nghỉ 1 – 2 hôm trước khi vào buổi 4</div>
+
+  <!-- ===== BUỔI 4 ===== -->
+  <section class="day" id="b4">
+    <div class="day-head" onclick="toggleDay(this)">
+      <div class="day-num">4</div>
+      <div class="day-title"><div class="t">Ngực – Vai – Tay sau</div><div class="m">Đẩy (Push) · 9 bài</div></div>
+      <span class="daycount">0/9</span><div class="chev">⌄</div>
+    </div>
+    <div class="day-body">
+
+      <div class="ex" data-id="b4e1">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-incdb"/></svg><span class="eq dafn">Tạ đòn + Ghế bằng</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Bench Press</span><span class="reps">4×8</span><span class="tag" style="background:var(--nguc)">Ngực</span></div>
+          <div class="why">Đẩy ngực thanh đòn — bài ngực kinh điển, xây khối cơ ngực. Tập nặng nên có người đỡ (spotter).</div>
+          <div class="links"><a href="https://www.tiktok.com/@hubertcu/video/7320925494231190792" target="_blank">▶ V1</a><a href="https://www.tiktok.com/@nguyenbaobang/video/7513607929715526920" target="_blank">▶ V2</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b4e2">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Dumbbell_Press/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-incdb"/></svg><span class="eq dafn">Tạ đơn + Ghế dốc</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Incline DB Press</span><span class="reps">3×8</span><span class="tag" style="background:var(--nguc)">Ngực trên</span></div>
+          <div class="why">Đẩy tạ đơn ghế dốc — nhắm vào ngực trên, biên độ rộng hơn thanh đòn.</div>
+          <div class="links"><a href="https://www.tiktok.com/@biichamthoi/video/7639346525130247445" target="_blank">▶ V1</a><a href="https://www.tiktok.com/@ducdcprivatecoaching/video/7512104548761079048" target="_blank">▶ V2</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b4e3">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bench_Dips/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-dips"/></svg><span class="eq xa">Xà kép</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Dips</span><span class="reps">3×8</span><span class="tag" style="background:var(--nguc)">Ngực dưới + tay sau</span></div>
+          <div class="why">Chống đẩy xà kép — tập ngực dưới và tay sau. Hơi nghiêng người về trước để dồn vào ngực.</div>
+          <div class="links"><a href="https://www.tiktok.com/@denton.fitness/video/7540543227657604359" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b4e4">
+        <div class="ill"><svg class="icon" style="display:block" viewBox="0 0 120 90"><use href="#i-mchest"/></svg><span class="eq may">Máy</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Machine Chest Press</span><span class="reps">2×12</span><span class="tag" style="background:var(--nguc)">Ngực</span></div>
+          <div class="why">Đẩy ngực bằng máy — dồn nốt sức vào cơ ngực cuối buổi một cách an toàn.</div>
+          <div class="links"><a href="https://www.tiktok.com/@n.fitness5/video/7571332347338034440" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b4e5">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Crossover/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-cfly"/></svg><span class="eq cap">Cáp</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Medium Cable Fly</span><span class="reps">2×12</span><span class="tag" style="background:var(--nguc)">Ngực (gom)</span></div>
+          <div class="why">Ép cáp gom ngực — kéo căng và bóp cơ ngực, tạo nét rãnh giữa ngực.</div>
+          <div class="links"><a href="https://www.tiktok.com/@nguyenbaobang/video/7325300532615122178" target="_blank">▶ V1</a><a href="https://www.tiktok.com/@anhsonn_fitness/video/7525657796830842130" target="_blank">▶ V2</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b4e6">
+        <div class="ill"><svg class="icon" style="display:block" viewBox="0 0 120 90"><use href="#i-mpress"/></svg><span class="eq may">Máy</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Machine Shoulder Press</span><span class="reps">3×10</span><span class="tag" style="background:var(--vai)">Vai trước</span></div>
+          <div class="why">Đẩy vai bằng máy — xây cơ vai trước an toàn sau khi ngực đã mệt.</div>
+          <div class="links"><a href="https://www.tiktok.com/@genznutrition/video/7253047466772221189" target="_blank">▶ V1</a><a href="https://www.tiktok.com/@deltabolic/video/7508183379255233848" target="_blank">▶ V2</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b4e7">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Low-Pulley_Side_Lateral/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-clat"/></svg><span class="eq cap">Cáp</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Cable Lateral Raise</span><span class="reps">3×12</span><span class="tag" style="background:var(--vai)">Vai giữa</span></div>
+          <div class="why">Bay vai bằng cáp — vai giữa, lực căng liên tục giúp vai rộng. Làm chậm, kiểm soát.</div>
+          <div class="links"><a href="https://www.tiktok.com/@jeffnippardfitness/video/7338448295838174469" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b4e8">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-cohead"/></svg><span class="eq cap">Cáp</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Cable Overhead Triceps Extension</span><span class="reps">3×12</span><span class="tag" style="background:var(--taysau)">Tay sau</span></div>
+          <div class="why">Duỗi tay sau qua đầu bằng cáp — kéo căng phần dài của cơ tay sau, bắp tay đầy đặn.</div>
+          <div class="links"><a href="https://www.tiktok.com/@infinity.squad7/video/7528446883539275026" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b4e9">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-cpush"/></svg><span class="eq cap">Cáp</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">One-arm Triceps Push Down</span><span class="reps">2×13</span><span class="tag" style="background:var(--taysau)">Tay sau</span></div>
+          <div class="why">Đẩy cáp tay sau từng tay — cô lập từng bên, sửa lệch và siết nét cơ tay sau.</div>
+          <div class="links"><a href="https://www.tiktok.com/@sanglehihi/video/7107628050665229594" target="_blank">▶ V1</a><a href="https://www.tiktok.com/@hunglee2201/video/7504505747842157831" target="_blank">▶ V2</a></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== BUỔI 5 ===== -->
+  <section class="day" id="b5">
+    <div class="day-head" onclick="toggleDay(this)">
+      <div class="day-num">5</div>
+      <div class="day-title"><div class="t">Lưng – Vai sau – Tay trước</div><div class="m">Kéo (Pull) · 11 bài</div></div>
+      <span class="daycount">0/11</span><div class="chev">⌄</div>
+    </div>
+    <div class="day-body">
+
+      <div class="ex" data-id="b5e1">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Deadlift/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-dead"/></svg><span class="eq don">Tạ đòn</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Deadlift</span><span class="reps">4×6</span><span class="tag" style="background:var(--lung)">Toàn thân sau</span></div>
+          <div class="why">Nâng tạ từ sàn — bài khỏe nhất, tác động lưng, mông, đùi sau và sức mạnh tổng thể.</div>
+          <div class="note">⚠️ Xem thêm YouTube hoặc nhờ người kiểm tra — sai dáng dễ đau lưng.</div>
+          <div class="links"><a href="https://www.tiktok.com/@prolifting.vn/video/7364762429504376082" target="_blank">▶ V1</a><a href="https://www.tiktok.com/@prolifting.vn/video/7474975524557819143" target="_blank">▶ V2</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b5e2">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Two-Dumbbell_Row/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-incrow"/></svg><span class="eq dafn">Tạ đơn + Ghế dốc</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Incline DB Row</span><span class="reps">3×8</span><span class="tag" style="background:var(--lung)">Lưng giữa</span></div>
+          <div class="why">Kéo tạ đơn nằm sấp ghế dốc — làm dày lưng giữa, giảm áp lực lưng dưới.</div>
+          <div class="links"><a href="https://www.tiktok.com/@ibospirit/video/7038291526031510785" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b5e3">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Lat_Pulldown/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-latpull"/></svg><span class="eq cap">Cáp</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Lat Pulldown</span><span class="reps">3×10</span><span class="tag" style="background:var(--lung)">Lưng (xô)</span></div>
+          <div class="why">Kéo xô — làm rộng lưng tạo dáng chữ V. Thay cho hít xà khi chưa kéo nổi trọng lượng cơ thể.</div>
+          <div class="links"><a href="https://www.tiktok.com/@prolifting.vn/video/7467183055489289479" target="_blank">▶ V1</a><a href="https://www.tiktok.com/@nguyenbaobang/video/7479846442757033234" target="_blank">▶ V2</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b5e4">
+        <div class="ill"><svg class="icon" style="display:block" viewBox="0 0 120 90"><use href="#i-mrow"/></svg><span class="eq may">Máy</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Machine Row</span><span class="reps">3×10</span><span class="tag" style="background:var(--lung)">Lưng giữa</span></div>
+          <div class="why">Kéo ngang bằng máy — làm dày lưng giữa, ổn định, dễ dồn tạ nặng an toàn.</div>
+          <div class="links"><a href="https://www.tiktok.com/@denton.fitness/video/7412645345240419592" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b5e5">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent-Arm_Dumbbell_Pullover/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-pullover"/></svg><span class="eq cap">Cáp</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Standing Pullover</span><span class="reps">2×15</span><span class="tag" style="background:var(--lung)">Lưng (xô)</span></div>
+          <div class="why">Kéo cáp thẳng tay từ trên xuống — cô lập cơ xô, giúp lưng rộng. Giữ tay gần thẳng suốt động tác.</div>
+          <div class="links"><a href="https://www.tiktok.com/@_fym37/video/7556666029015895314" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b5e6">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Cable_Rows/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-crow"/></svg><span class="eq cap">Cáp (tay cầm rộng)</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Seated Cable Row (wide grip)</span><span class="reps">3×15</span><span class="tag" style="background:var(--lung)">Lưng giữa + trên</span></div>
+          <div class="why">Kéo cáp ngồi tay rộng — tác động lưng giữa và trên, mở rộng phần lưng phía trên.</div>
+          <div class="note">💡 Tìm loại tay cầm rộng.</div>
+          <div class="links"><a href="https://www.tiktok.com/@duobexiuuu/video/7356192186460818696" target="_blank">▶ V1</a><a href="https://www.tiktok.com/@dom.fitness112/video/7648871750263917844" target="_blank">▶ V2</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b5e7">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-clat"/></svg><span class="eq cap">Cáp</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">High Cable Rear Raise</span><span class="reps">3×12</span><span class="tag" style="background:var(--vai)">Vai sau</span></div>
+          <div class="why">Kéo cáp cao ra sau — cô lập vai sau, giúp vai tròn và cải thiện tư thế gù.</div>
+          <div class="links"><a href="https://www.tiktok.com/@hazzytrainer/video/7547797125153754374" target="_blank">▶ V1</a><a href="https://www.tiktok.com/@infinity.squad7/video/7523556934818041095" target="_blank">▶ V2</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b5e8">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-rear"/></svg><span class="eq dafn">Tạ đơn + Ghế dốc</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Incline Rear Raise</span><span class="reps">2×12</span><span class="tag" style="background:var(--vai)">Vai sau</span></div>
+          <div class="why">Nâng tạ nằm sấp ghế dốc — cô lập vai sau, bổ trợ động tác trên ở góc khác.</div>
+          <div class="links"><a href="https://www.tiktok.com/@mr.damienpatrick/video/7074255530109340974" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b5e9">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Incline_Dumbbell_Curl/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-incdb"/></svg><span class="eq dafn">Tạ đơn + Ghế dốc</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Incline DB Biceps Curls</span><span class="reps">3×10</span><span class="tag" style="background:var(--taytruoc)">Tay trước</span></div>
+          <div class="why">Cuốn tạ đơn ngồi ghế dốc — kéo căng tối đa phần dài cơ tay trước, kích thích bắp tay mạnh.</div>
+          <div class="links"><a href="https://www.tiktok.com/@deltabolic/video/7618743084087512321" target="_blank">▶ V1</a><a href="https://www.tiktok.com/@infinity.squad7/video/7529124356782411015" target="_blank">▶ V2</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b5e10">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Alternate_Hammer_Curl/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-ccurl"/></svg><span class="eq cap">Cáp / Tạ đòn</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">Close-grip / Rope Curls</span><span class="reps">2×10</span><span class="tag" style="background:var(--taytruoc)">Tay trước</span></div>
+          <div class="why">Cuốn tay hẹp hoặc dùng dây — siết nét bắp tay trước cuối buổi.</div>
+          <div class="links"><a href="https://www.tiktok.com/@hazzytrainer/video/7578274510999260427" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+      <div class="ex" data-id="b5e11">
+        <div class="ill"><img class="photo" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Shrug/0.jpg" loading="lazy" alt="" decoding="async" onerror="this.style.display='none';var s=this.parentNode.querySelector('.icon');if(s)s.style.display='block'"><svg class="icon" viewBox="0 0 120 90"><use href="#i-shrug"/></svg><span class="eq don">Tạ đơn</span></div>
+        <div class="ex-main">
+          <div class="ex-top"><label class="cbox"><input type="checkbox"><span class="box"></span></label><span class="ex-name">DB Shrugs</span><span class="reps">2×15</span><span class="tag" style="background:var(--caubvai)">Cầu vai</span></div>
+          <div class="why">Nhún vai với tạ đơn — tập cơ cầu vai, phần cổ–vai dày và khỏe.</div>
+          <div class="links"><a href="https://www.tiktok.com/@djsalmoney/video/7462926501869112622" target="_blank">▶ Video</a></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>Tạo lại từ Google Sheet lịch tập của bạn · Ảnh động tác từ kho free-exercise-db (public domain) · cần mạng để hiện ảnh, mất mạng sẽ thấy hình vẽ · Tick lưu trên thiết bị này</footer>
+</div>
+
+<script>
+  function toggleDay(el){ el.parentElement.classList.toggle('open'); }
+  var cards = document.querySelectorAll('.ex');
+  function key(id){ return 'gym_' + id; }
+  function update(){
+    var total = cards.length, done = 0;
+    cards.forEach(function(c){
+      var cb = c.querySelector('input');
+      if(cb.checked){ c.classList.add('done'); done++; } else { c.classList.remove('done'); }
+    });
+    document.querySelectorAll('.day').forEach(function(d){
+      var ex = d.querySelectorAll('.ex'), dn = 0;
+      ex.forEach(function(e){ if(e.querySelector('input').checked) dn++; });
+      d.querySelector('.daycount').textContent = dn + '/' + ex.length;
+    });
+    var pct = total ? Math.round(done/total*100) : 0;
+    document.getElementById('pbar').style.width = pct + '%';
+    document.getElementById('ptext').textContent = done + '/' + total + ' bài đã xong';
+  }
+  cards.forEach(function(c){
+    var id = c.dataset.id, cb = c.querySelector('input');
+    try{ cb.checked = localStorage.getItem(key(id)) === '1'; }catch(e){}
+    cb.addEventListener('change', function(){
+      try{ localStorage.setItem(key(id), cb.checked ? '1' : '0'); }catch(e){}
+      update();
+    });
+  });
+  document.getElementById('reset').addEventListener('click', function(){
+    if(confirm('Bỏ tất cả dấu tick để bắt đầu tuần mới?')){
+      cards.forEach(function(c){
+        var cb = c.querySelector('input'); cb.checked = false;
+        try{ localStorage.setItem(key(c.dataset.id), '0'); }catch(e){}
+      });
+      update();
+    }
+  });
+  update();
+</script>
+</body>
+</html>
